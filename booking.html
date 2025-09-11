@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Line Limousine — Book a Ride</title>
+  <style>
+    :root{
+      --bg:#0b0b0b; --card:#121212; --ink:#f8f8f8; --muted:#bdbdbd; --brand:#d4af37;
+      --accent:#1f1f1f; --ok:#2e7d32; --err:#c62828;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font:16px/1.5 system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; background:var(--bg); color:var(--ink);}
+    .wrap{max-width:920px;margin:24px auto;padding:20px}
+    header{display:flex;align-items:center;gap:16px;margin-bottom:10px}
+    .logo{width:44px;height:44px;border-radius:8px;background:linear-gradient(145deg,#000,#2a2a2a);display:grid;place-items:center;border:1px solid #2b2b2b}
+    .logo span{font-weight:800;color:var(--brand);letter-spacing:1px}
+    h1{margin:0;font-size:26px}
+    form{background:var(--card);border:1px solid #2b2b2b;border-radius:14px;padding:20px}
+    fieldset{border:none;margin:0 0 16px;padding:0}
+    legend{font-weight:700;margin-bottom:8px}
+    label{display:block;margin:10px 0 6px}
+    input[type="text"], input[type="email"], input[type="tel"], input[type="date"], select, textarea, input[type="number"]{
+      width:100%; padding:12px 14px; border-radius:10px; border:1px solid #2b2b2b; background:#0f0f0f; color:var(--ink);
+    }
+    textarea{min-height:90px;resize:vertical}
+    .row{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+    .row-3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px}
+    .help{color:var(--muted); font-size:13px}
+    .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+    .chip{display:inline-flex;align-items:center;gap:8px;padding:10px 12px;border-radius:999px;border:1px solid #2b2b2b;background:#0e0e0e;cursor:pointer;user-select:none}
+    .chip input{accent-color:var(--brand)}
+    .add-stop{margin-top:8px}
+    .btn{display:inline-flex;gap:8px;align-items:center;padding:12px 16px;border-radius:12px;border:1px solid #2b2b2b;background:linear-gradient(180deg,#171717,#0d0d0d);color:var(--ink);cursor:pointer}
+    .btn.primary{background:linear-gradient(180deg,#caa43a,#a98721); color:#1a1a1a; font-weight:700; border-color:#8d6e13}
+    .btn:disabled{opacity:.6;cursor:not-allowed}
+    .notice{margin-top:14px;font-size:14px}
+    .notice.ok{color:var(--ok)}
+    .notice.err{color:var(--err)}
+    .hidden{display:none}
+    .hr{border:0;border-top:1px solid #2b2b2b;margin:18px 0}
+    .inline{display:flex;align-items:center;gap:10px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo"><span>LL</span></div>
+      <div>
+        <h1>Book Your Ride</h1>
+        <div class="help">Secure luxury transportation with Line Limousine in minutes.</div>
+      </div>
+    </header>
+
+    <form id="bookingForm" novalidate>
+      <fieldset>
+        <legend>Service</legend>
+        <div class="chips" role="group" aria-label="Choose a service">
+          <label class="chip"><input type="radio" name="service" value="Airport - PHL" required> PHL</label>
+          <label class="chip"><input type="radio" name="service" value="Airport - EWR"> EWR</label>
+          <label class="chip"><input type="radio" name="service" value="Airport - JFK"> JFK</label>
+          <label class="chip"><input type="radio" name="service" value="Airport - Dallas"> Dallas Airport</label>
+          <label class="chip"><input type="radio" name="service" value="SUV Hourly"> SUV Hourly</label>
+          <label class="chip"><input type="radio" name="service" value="Stretch Limo"> Stretch Limo</label>
+          <label class="chip"><input type="radio" name="service" value="Bus"> Bus</label>
+          <label class="chip"><input type="radio" name="service" value="Sedan"> Sedan</label>
+          <label class="chip"><input type="radio" name="service" value="Business Trip"> Business Trip</label>
+        </div>
+        <div id="durationWrap" class="row hidden" style="margin-top:10px">
+          <div>
+            <label for="duration">Duration (hours, for hourly services)</label>
+            <select id="duration" name="duration">
+              <option value="">Select hours</option>
+            </select>
+          </div>
+          <div>
+            <label for="passengers">Passengers</label>
+            <input type="number" id="passengers" name="passengers" min="1" max="50" placeholder="e.g., 2">
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Date & Time</legend>
+        <div class="row">
+          <div>
+            <label for="pickupDate">Pickup Date</label>
+            <input type="date" id="pickupDate" name="pickupDate" required>
+            <div class="help">Select your service date.</div>
+          </div>
+          <div>
+            <label for="pickupTime">Pickup Time (24-hour)</label>
+            <select id="pickupTime" name="pickupTime" required></select>
+            <div class="help">Times shown in 24-hour format with minutes.</div>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Trip Details</legend>
+        <label for="pickupAddress">Pickup Address</label>
+        <input type="text" id="pickupAddress" name="pickupAddress" required placeholder="Street, City, State, ZIP">
+
+        <div id="stops"></div>
+        <button class="btn add-stop" id="addStopBtn" type="button">+ Add a stop</button>
+
+        <label for="dropoffAddress" style="margin-top:12px">Drop-off Address</label>
+        <input type="text" id="dropoffAddress" name="dropoffAddress" required placeholder="Street, City, State, ZIP">
+
+        <div id="flightWrap" class="hidden">
+          <label for="flightNumber" style="margin-top:12px">Flight Number (if applicable)</label>
+          <input type="text" id="flightNumber" name="flightNumber" placeholder="e.g., AA 298">
+        </div>
+
+        <label for="notes" style="margin-top:12px">Notes</label>
+        <textarea id="notes" name="notes" placeholder="Anything we should know? Gate, meet-and-greet, luggage, etc."></textarea>
+      </fieldset>
+
+      <fieldset>
+        <legend>Contact</legend>
+        <div class="row">
+          <div>
+            <label for="firstName">First Name</label>
+            <input type="text" id="firstName" name="firstName" required>
+          </div>
+          <div>
+            <label for="lastName">Last Name</label>
+            <input type="text" id="lastName" name="lastName" required>
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" required placeholder="name@example.com">
+          </div>
+          <div>
+            <label for="phone">Phone</label>
+            <input type="tel" id="phone" name="phone" required placeholder="(###) ###-####">
+          </div>
+        </div>
+        <!-- Honeypot to reduce spam -->
+        <input type="text" id="company" name="company" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="hr"></div>
+        <div class="inline">
+          <input type="checkbox" id="agree" required>
+          <label for="agree">I agree to be contacted about my booking.</label>
+        </div>
+      </fieldset>
+
+      <button id="submitBtn" class="btn primary" type="submit">Submit Booking</button>
+      <div id="status" class="notice" role="status" aria-live="polite"></div>
+    </form>
+  </div>
+
+<script>
+(function(){
+  const pickupDate = document.getElementById('pickupDate');
+  pickupDate.min = new Date().toISOString().split("T")[0];
+
+  // Generate 5-minute increments in 24h format
+  const pickupTime = document.getElementById('pickupTime');
+  for(let h=0; h<24; h++){
+    for(let m=0; m<60; m+=5){
+      const hh = String(h).padStart(2,'0');
+      const mm = String(m).padStart(2,'0');
+      const opt = document.createElement('option');
+      opt.value = `${hh}:${mm}`;
+      opt.textContent = `${hh}:${mm}`;
+      pickupTime.appendChild(opt);
+    }
+  }
+
+  // Duration options 1..14 hours
+  const duration = document.getElementById('duration');
+  for(let i=1;i<=14;i++){
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = i + (i===1?' hour':' hours');
+    duration.appendChild(opt);
+  }
+
+  // Show/hide flight + duration based on service
+  const serviceRadios = document.querySelectorAll('input[name="service"]');
+  const flightWrap = document.getElementById('flightWrap');
+  const durationWrap = document.getElementById('durationWrap');
+  const hourlyServices = ["SUV Hourly","Stretch Limo"];
+  const airportServices = ["Airport - PHL","Airport - EWR","Airport - JFK","Airport - Dallas"];
+
+  function updateServiceUI(){
+    const selected = document.querySelector('input[name="service"]:checked');
+    const val = selected ? selected.value : "";
+    flightWrap.classList.toggle('hidden', !airportServices.includes(val));
+    durationWrap.classList.toggle('hidden', !hourlyServices.includes(val));
+  }
+  serviceRadios.forEach(r => r.addEventListener('change', updateServiceUI));
+
+  // Stops
+  const stopsDiv = document.getElementById('stops');
+  const addStopBtn = document.getElementById('addStopBtn');
+  let stopCount = 0;
+  addStopBtn.addEventListener('click', () => {
+    stopCount++;
+    const wrap = document.createElement('div');
+    wrap.className = 'row';
+    wrap.style.marginTop = '8px';
+    wrap.innerHTML = `
+      <div>
+        <label for="stop_${stopCount}">Stop ${stopCount}</label>
+        <input type="text" id="stop_${stopCount}" name="stops[]" placeholder="Street, City, State, ZIP">
+      </div>
+      <div style="display:flex;align-items:flex-end">
+        <button class="btn" type="button" data-remove="${stopCount}">Remove</button>
+      </div>`;
+    stopsDiv.appendChild(wrap);
+    wrap.querySelector('button[data-remove]').addEventListener('click', (e)=>{
+      e.preventDefault();
+      stopsDiv.removeChild(wrap);
+    });
+  });
+
+  // Submit
+  const form = document.getElementById('bookingForm');
+  const statusEl = document.getElementById('status');
+  const submitBtn = document.getElementById('submitBtn');
+
+  const BACKEND_URL = (window.BOOKING_BACKEND || "") + "/api/book";
+
+  form.addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    statusEl.textContent = "";
+    if (document.getElementById('company').value) { // honeypot filled => bot
+      return;
+    }
+    if (!form.reportValidity()) {
+      statusEl.textContent = "Please fill in the required fields.";
+      statusEl.className = "notice err";
+      return;
+    }
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Submitting…";
+
+    // Collect data
+    const data = {
+      service: (document.querySelector('input[name=\"service\"]:checked')||{}).value || "",
+      duration: document.getElementById('duration').value || null,
+      passengers: document.getElementById('passengers').value || null,
+      pickupDate: document.getElementById('pickupDate').value,
+      pickupTime: document.getElementById('pickupTime').value,
+      pickupAddress: document.getElementById('pickupAddress').value,
+      stops: Array.from(document.querySelectorAll('input[name=\"stops[]\"]')).map(i=>i.value).filter(Boolean),
+      dropoffAddress: document.getElementById('dropoffAddress').value,
+      flightNumber: document.getElementById('flightNumber').value,
+      notes: document.getElementById('notes').value,
+      firstName: document.getElementById('firstName').value,
+      lastName: document.getElementById('lastName').value,
+      email: document.getElementById('email').value,
+      phone: document.getElementById('phone').value
+    };
+
+    try{
+      const res = await fetch(BACKEND_URL, {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify(data)
+      });
+      const out = await res.json();
+      if (!res.ok) throw new Error(out.error || "Server error");
+      statusEl.textContent = "All set! A confirmation has been sent to your email.";
+      statusEl.className = "notice ok";
+      form.reset();
+      updateServiceUI();
+    } catch(err){
+      statusEl.textContent = "Sorry, something went wrong: " + err.message;
+      statusEl.className = "notice err";
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Submit Booking";
+    }
+  });
+})();
+</script>
+</body>
+</html>
